@@ -1,0 +1,25 @@
+import json, matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+d = json.load(open("check.json"))
+fig = plt.figure(figsize=(12.8, 7.2), dpi=100); fig.patch.set_facecolor("white")
+fig.text(0.04, 0.92, "Stok, Satış ve Maliyet Takibi (Excel)", fontsize=26, fontweight="bold", color="#1F4E78")
+fig.text(0.04, 0.865, "SUMIFS · INDEX/MATCH · koşullu biçimlendirme · otomatik stok uyarısı · grafik", fontsize=14, color="#595959")
+ax = fig.add_axes([0.03, 0.30, 0.47, 0.5]); ax.axis("off")
+rows = [[k, f"{v[0]}", f"{v[1]:,.0f} TL".replace(",", "."), f"{v[1]-v[2]:,.0f} TL".replace(",", "."), f"{(v[1]-v[2])/v[1]:.1%}"] for k, v in d["cat"].items()]
+t = ax.table(cellText=rows, colLabels=["Kategori","Adet","Ciro","Brüt Kâr","Marj"], loc="upper center", cellLoc="center")
+t.auto_set_font_size(False); t.set_fontsize(12); t.scale(1, 2.2)
+for (r, c), cell in t.get_celld().items():
+    cell.set_edgecolor("#BFBFBF")
+    if r == 0: cell.set_facecolor("#1F4E78"); cell.get_text().set_color("white"); cell.get_text().set_weight("bold")
+ax2 = fig.add_axes([0.55, 0.12, 0.42, 0.66])
+m = list(d["mon"]); x = range(len(m))
+ax2.bar([i-0.2 for i in x], [d["mon"][k][0]/1000 for k in m], 0.4, label="Ciro", color="#1F4E78")
+ax2.bar([i+0.2 for i in x], [d["mon"][k][1]/1000 for k in m], 0.4, label="Brüt Kâr", color="#70AD47")
+ax2.set_xticks(list(x)); ax2.set_xticklabels(m); ax2.set_ylabel("bin TL"); ax2.legend(frameon=False)
+ax2.set_title("Aylık Ciro ve Brüt Kâr", loc="left", fontsize=14)
+for s in ("top","right"): ax2.spines[s].set_visible(False)
+fig.text(0.04, 0.2, "Sipariş ver uyarısı:", fontsize=13, fontweight="bold")
+fig.text(0.04, 0.15, "Çalışma Masası · LED Panel · Beyaz Tahta", fontsize=13, color="#9C0006")
+fig.text(0.04, 0.05, "Örnek veri · alpersancili", fontsize=10, color="#8c8c8c")
+fig.savefig("excel_preview.png")
